@@ -61,7 +61,10 @@ less random. See `src/gapbreaks.rs` for details.
 Some intervals shouldn't be shuffled across chromosomes. For example, genes are not randomly
 distributed across chromosomes ([ref](https://pubmed.ncbi.nlm.nih.gov/20642358/#:~:text=Genes%20are%20nonrandomly%20distributed%20in,genes%20with%20similar%20expression%20profiles.)).
 Therefore, the randomization strategy may need to limit where intervals are moved. 
-The `--per-chrom` flag will keep intervals on their same chromosome.
+The `--per-chrom` flag will keep intervals on their same chromosome; it is off by default.
+Circle wraps within each chromosome, preserving its offset in concatenated coordinates.
+Novl uses each chromosome's uncovered length (chromosome length minus merged interval
+length) as its gap budget.
 
 #### Counting strategy `--count [all | any]`
 
