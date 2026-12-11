@@ -9,7 +9,7 @@ const H: u32 = 900;
 const FONT: &str = "sans-serif";
 const FONT_TICK: u32 = 22;
 const FONT_LABEL: u32 = 26;
-const FONT_TITLE: u32 = 30;
+// const FONT_TITLE: u32 = 30;
 
 // ── KDE helpers ────────────────────────────────────────────────────────────
 
