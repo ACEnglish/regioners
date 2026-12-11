@@ -33,10 +33,11 @@ impl GenomeShift {
                 for i in self.chrom.iter() {
                     ret.insert(
                         i.start,
-                        intervals
-                            .find(i.start, i.stop)
-                            .map(|p| p.stop - p.start)
-                            .sum(),
+                        (i.stop - i.start)
+                            - intervals
+                                .find(i.start, i.stop)
+                                .map(|p| p.stop - p.start)
+                                .sum::<u64>(),
                     );
                 }
             }
@@ -261,4 +262,70 @@ pub fn read_bed(file: &Path, genome: &GenomeShift, mask: &Option<MaskShift>) -> 
     info!("total span: {}", tot_size);
 
     Lapper::new(ret)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gap_budgets_measure_uncovered_length() {
+        let mut genome = GenomeShift {
+            chrom: Lapper::new(vec![
+                Iv {
+                    start: 0,
+                    stop: 100,
+                    val: 100,
+                },
+                Iv {
+                    start: 100,
+                    stop: 300,
+                    val: 200,
+                },
+                Iv {
+                    start: 300,
+                    stop: 350,
+                    val: 50,
+                },
+            ]),
+            shift: HashMap::new(),
+            span: 350,
+            gap_budget: None,
+        };
+        // Empty first chromosome, two disjoint intervals on the second, full third.
+        let intervals = Lapper::new(vec![
+            Iv {
+                start: 110,
+                stop: 130,
+                val: 0,
+            },
+            Iv {
+                start: 270,
+                stop: 300,
+                val: 0,
+            },
+            Iv {
+                start: 300,
+                stop: 350,
+                val: 0,
+            },
+        ]);
+        genome.make_gap_budget(&intervals, &true);
+        assert_eq!(
+            genome.gap_budget.as_ref().unwrap(),
+            &HashMap::from([(0, 100), (100, 150), (300, 0)])
+        );
+
+        genome.make_gap_budget(&intervals, &false);
+        assert_eq!(
+            genome.gap_budget.as_ref().unwrap(),
+            &HashMap::from([(0, 250)])
+        );
+
+        genome.make_gap_budget(&Lapper::new(vec![]), &true);
+        assert_eq!(
+            genome.gap_budget.as_ref().unwrap(),
+            &HashMap::from([(0, 100), (100, 200), (300, 50)])
+        );
+    }
 }
